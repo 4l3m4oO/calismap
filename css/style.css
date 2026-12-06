@@ -1,0 +1,215 @@
+        /* Custom Scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 0.375rem;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 0.25rem;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+
+        #map {
+            z-index: 10;
+        }
+
+        /* Dark map theme over free OSM tiles: invert + hue-rotate keeps roads/water
+           recognisable while darkening the basemap. Only the raster tiles are filtered,
+           so markers, routes and popups (other Leaflet panes) stay untouched. */
+        #map.map-dark .leaflet-tile {
+            filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+        }
+
+        .leaflet-popup-content-wrapper {
+            background-color: var(--popup-bg, #fff);
+            color: var(--popup-text, #000);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .leaflet-popup-content {
+            margin: 0.75rem !important;
+            max-width: 15.625rem !important;
+        }
+
+        .leaflet-popup-content img {
+            max-width: 100%;
+        }
+
+        /* Popups inherit the theme tokens (--popup-bg / --popup-text) defined below. */
+        .leaflet-popup-tip {
+            background-color: var(--popup-bg, #fff);
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Entrance animations. .animate-fade-in was used in the markup but never defined. */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-0.25rem);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out both;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: translateY(0.75rem) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Animate the modal panel (the direct child of the overlay), not the dimmed backdrop. */
+        .modal-anim>* {
+            animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .animate-fade-in,
+            .modal-anim>* {
+                animation: none;
+            }
+        }
+
+        /* ============================================================
+           THEME TOKENS — edit the colours here, in ONE place.
+           Light theme = warm (bisque). Dark theme = slightly cool (blue-tinted).
+           Keep changes gentle; every token also has a fallback in its var(),
+           so the UI still renders if a token is ever missing or mistyped.
+           The rules further down just map Tailwind's surface/border/hover
+           utilities to these tokens, scoped by theme, so the markup and the
+           dark mode's base colours (darkbg/darkcard in the config above, kept
+           as a fallback) stay untouched.
+           ============================================================ */
+        :root {
+            --page: #f0e1ca;
+            /* app background                 */
+            --surface: #fff7ea;
+            /* navbar, cards, modals          */
+            --surface-2: #faf1e2;
+            /* inputs, inner blocks           */
+            --surface-3: #ead6bd;
+            /* subtle fills                   */
+            --border-1: #eedfc9;
+            --border-2: #e2cfb4;
+            --hover-1: #ecdcc3;
+            --hover-2: #e4d0b4;
+            --hover-3: #d8c2a2;
+            --popup-bg: #fff7ea;
+            /* = --surface                    */
+            --popup-text: #1f2937;
+            /* slate-800: strong contrast     */
+        }
+
+        html.dark {
+            --page: #0f1117;
+            /* cooler near-black              */
+            --surface: #181b22;
+            --surface-2: #1e222b;
+            --surface-3: #272c37;
+            --border-1: #272c37;
+            --border-2: #2f3542;
+            --hover-1: #222732;
+            --hover-2: #2a303c;
+            --hover-3: #333a48;
+            --popup-bg: #181b22;
+            --popup-text: #f3f4f6;
+        }
+
+        /* Light surfaces (warm). */
+        html:not(.dark) body {
+            background-color: var(--page, #f0e1ca);
+        }
+
+        html:not(.dark) .bg-white {
+            background-color: var(--surface, #fff7ea);
+        }
+
+        html:not(.dark) .bg-gray-50 {
+            background-color: var(--surface-2, #faf1e2);
+        }
+
+        html:not(.dark) .bg-gray-100 {
+            background-color: var(--page, #f0e1ca);
+        }
+
+        html:not(.dark) .bg-gray-200 {
+            background-color: var(--surface-3, #ead6bd);
+        }
+
+        html:not(.dark) .border-gray-100 {
+            border-color: var(--border-1, #eedfc9);
+        }
+
+        html:not(.dark) .border-gray-200 {
+            border-color: var(--border-2, #e2cfb4);
+        }
+
+        html:not(.dark) .hover\:bg-gray-100:hover {
+            background-color: var(--hover-1, #ecdcc3);
+        }
+
+        html:not(.dark) .hover\:bg-gray-200:hover {
+            background-color: var(--hover-2, #e4d0b4);
+        }
+
+        html:not(.dark) .hover\:bg-gray-300:hover {
+            background-color: var(--hover-3, #d8c2a2);
+        }
+
+        /* Dark surfaces (cool). Config darkbg/darkcard remain the fallback. */
+        html.dark .dark\:bg-darkbg {
+            background-color: var(--page, #121212);
+        }
+
+        html.dark .dark\:bg-darkcard {
+            background-color: var(--surface, #1e1e1e);
+        }
+
+        html.dark .dark\:bg-gray-900 {
+            background-color: var(--page, #0f1117);
+        }
+
+        html.dark .dark\:bg-gray-800 {
+            background-color: var(--surface-2, #1e222b);
+        }
+
+        html.dark .dark\:bg-gray-700 {
+            background-color: var(--surface-3, #272c37);
+        }
+
+        html.dark .dark\:border-gray-800 {
+            border-color: var(--border-1, #272c37);
+        }
+
+        html.dark .dark\:border-gray-700 {
+            border-color: var(--border-2, #2f3542);
+        }

@@ -1,7 +1,10 @@
 {
   "name": "Calismap",
   "short_name": "Calismap",
+  "description": "Mapa colaborativo de parques e espaços de calistenia.",
+  "lang": "pt-BR",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#121212",
   "theme_color": "#4f46e5",
