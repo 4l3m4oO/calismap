@@ -61,6 +61,24 @@
         
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Entrance animations. .animate-fade-in was used in the markup but never defined. */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out both; }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        /* Animate the modal panel (the direct child of the overlay), not the dimmed backdrop. */
+        .modal-anim > * { animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-fade-in, .modal-anim > * { animation: none; }
+        }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-900 dark:bg-darkbg dark:text-gray-100 h-screen flex flex-col transition-colors duration-300 overflow-hidden">
@@ -2153,7 +2171,14 @@
             else if (sortBy === 'oldest') combined.sort((a, b) => (a.timestamp||0) - (b.timestamp||0));
 
             if (combined.length === 0) {
-                container.innerHTML = `<div class="text-center text-gray-500 dark:text-gray-400 mt-10">${t('noLocations')}</div>`;
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center text-center text-gray-400 dark:text-gray-500 mt-12 px-6 animate-fade-in">
+                        <div class="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+                            <i data-lucide="map-pin-off" class="w-8 h-8 text-gray-400 dark:text-gray-500"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-400 max-w-xs">${t('noLocations')}</p>
+                    </div>`;
+                lucide.createIcons();
                 refreshMapMarkers(); return;
             }
 
@@ -2342,9 +2367,9 @@
 
         function startManualSelection() { document.getElementById('addModal').classList.add('hidden'); document.getElementById('addModal').classList.remove('flex'); isSelectingLocation = true; document.getElementById('map-select-toast').classList.remove('hidden'); }
         function cancelManualSelection() { isSelectingLocation = false; document.getElementById('map-select-toast').classList.add('hidden'); document.getElementById('addModal').classList.remove('hidden'); document.getElementById('addModal').classList.add('flex'); }
-        function openModal(id) { document.getElementById(id).classList.remove('hidden'); document.getElementById(id).classList.add('flex'); if(id === 'addModal' && !userLocation && !tempLocation) { alert(t('alertGps')); } }
+        function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); el.classList.remove('modal-anim'); void el.offsetWidth; el.classList.add('modal-anim'); if(id === 'addModal' && !userLocation && !tempLocation) { alert(t('alertGps')); } }
         function closeModal(id) {
-            document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex');
+            document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); document.getElementById(id).classList.remove('modal-anim');
             if(id === 'addModal') {
                 document.getElementById('add-form').reset();
                 currentPhotosBase64 = []; currentLinks = []; renderPhotoPreviews(); renderLinkPreviews(); document.getElementById('loc-fav').checked = false;
