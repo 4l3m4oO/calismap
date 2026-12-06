@@ -32,9 +32,9 @@
 
     <style>
         /* Custom Scrollbar for a cleaner look */
-        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar { width: 0.375rem; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 0.25rem; }
         ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
         
         #map { z-index: 10; }
@@ -49,18 +49,15 @@
             overflow: hidden; 
         }
         .leaflet-popup-content {
-            margin: 12px !important; 
-            max-width: 250px !important; 
+            margin: 0.75rem !important;
+            max-width: 15.625rem !important;
         }
         .leaflet-popup-content img {
-            max-width: 100%; 
+            max-width: 100%;
         }
-        .dark .leaflet-popup-content-wrapper {
-            --popup-bg: #1e1e1e;
-            --popup-text: #f3f4f6;
-        }
-        .dark .leaflet-popup-tip {
-            background-color: var(--popup-bg, #1e1e1e);
+        /* Popups inherit the theme tokens (--popup-bg / --popup-text) defined below. */
+        .leaflet-popup-tip {
+            background-color: var(--popup-bg, #fff);
         }
         
         .hide-scrollbar::-webkit-scrollbar { display: none; }
@@ -84,26 +81,69 @@
             .animate-fade-in, .modal-anim > * { animation: none; }
         }
 
-        /* --- LIGHT THEME: warm "bisque" palette ---
-           Scoped to light mode via html:not(.dark); the extra specificity beats
-           Tailwind's single-class utilities, so dark mode and the markup are untouched.
-           Anchored on CSS bisque (#ffe4c4), toned down so text keeps good contrast. */
-        html:not(.dark) body { background-color: #f3e5d2; }
-        html:not(.dark) .bg-white { background-color: #fff8ee; }
-        html:not(.dark) .bg-gray-50 { background-color: #fbf3e7; }
-        html:not(.dark) .bg-gray-100 { background-color: #f3e5d2; }
-        html:not(.dark) .bg-gray-200 { background-color: #ecd9c2; }
-        html:not(.dark) .border-gray-100 { border-color: #f0e2cf; }
-        html:not(.dark) .border-gray-200 { border-color: #e6d4bc; }
-        html:not(.dark) .hover\:bg-gray-100:hover { background-color: #efe0cb; }
-        html:not(.dark) .hover\:bg-gray-200:hover { background-color: #e8d5bd; }
-        html:not(.dark) .hover\:bg-gray-300:hover { background-color: #ddc8ac; }
+        /* ============================================================
+           THEME TOKENS — edit the colours here, in ONE place.
+           Light theme = warm (bisque). Dark theme = slightly cool (blue-tinted).
+           Keep changes gentle; every token also has a fallback in its var(),
+           so the UI still renders if a token is ever missing or mistyped.
+           The rules further down just map Tailwind's surface/border/hover
+           utilities to these tokens, scoped by theme, so the markup and the
+           dark mode's base colours (darkbg/darkcard in the config above, kept
+           as a fallback) stay untouched.
+           ============================================================ */
+        :root {
+            --page:       #f0e1ca;  /* app background                 */
+            --surface:    #fff7ea;  /* navbar, cards, modals          */
+            --surface-2:  #faf1e2;  /* inputs, inner blocks           */
+            --surface-3:  #ead6bd;  /* subtle fills                   */
+            --border-1:   #eedfc9;
+            --border-2:   #e2cfb4;
+            --hover-1:    #ecdcc3;
+            --hover-2:    #e4d0b4;
+            --hover-3:    #d8c2a2;
+            --popup-bg:   #fff7ea;  /* = --surface                    */
+            --popup-text: #1f2937;  /* slate-800: strong contrast     */
+        }
+        html.dark {
+            --page:       #0f1117;  /* cooler near-black              */
+            --surface:    #181b22;
+            --surface-2:  #1e222b;
+            --surface-3:  #272c37;
+            --border-1:   #272c37;
+            --border-2:   #2f3542;
+            --hover-1:    #222732;
+            --hover-2:    #2a303c;
+            --hover-3:    #333a48;
+            --popup-bg:   #181b22;
+            --popup-text: #f3f4f6;
+        }
+
+        /* Light surfaces (warm). */
+        html:not(.dark) body             { background-color: var(--page, #f0e1ca); }
+        html:not(.dark) .bg-white        { background-color: var(--surface, #fff7ea); }
+        html:not(.dark) .bg-gray-50      { background-color: var(--surface-2, #faf1e2); }
+        html:not(.dark) .bg-gray-100     { background-color: var(--page, #f0e1ca); }
+        html:not(.dark) .bg-gray-200     { background-color: var(--surface-3, #ead6bd); }
+        html:not(.dark) .border-gray-100 { border-color: var(--border-1, #eedfc9); }
+        html:not(.dark) .border-gray-200 { border-color: var(--border-2, #e2cfb4); }
+        html:not(.dark) .hover\:bg-gray-100:hover { background-color: var(--hover-1, #ecdcc3); }
+        html:not(.dark) .hover\:bg-gray-200:hover { background-color: var(--hover-2, #e4d0b4); }
+        html:not(.dark) .hover\:bg-gray-300:hover { background-color: var(--hover-3, #d8c2a2); }
+
+        /* Dark surfaces (cool). Config darkbg/darkcard remain the fallback. */
+        html.dark .dark\:bg-darkbg       { background-color: var(--page, #121212); }
+        html.dark .dark\:bg-darkcard     { background-color: var(--surface, #1e1e1e); }
+        html.dark .dark\:bg-gray-900     { background-color: var(--page, #0f1117); }
+        html.dark .dark\:bg-gray-800     { background-color: var(--surface-2, #1e222b); }
+        html.dark .dark\:bg-gray-700     { background-color: var(--surface-3, #272c37); }
+        html.dark .dark\:border-gray-800 { border-color: var(--border-1, #272c37); }
+        html.dark .dark\:border-gray-700 { border-color: var(--border-2, #2f3542); }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-900 dark:bg-darkbg dark:text-gray-100 h-screen flex flex-col transition-colors duration-300 overflow-hidden">
 
     <!-- Navbar -->
-    <header class="bg-white dark:bg-darkcard shadow-md p-3 md:p-4 flex justify-between items-center z-30 gap-2 min-h-[64px] relative">
+    <header class="bg-white dark:bg-darkcard shadow-md p-3 md:p-4 flex justify-between items-center z-30 gap-2 min-h-16 relative">
         <div id="nav-logo" onclick="recenterMap()" class="flex items-center gap-2 shrink-0 cursor-pointer hover:opacity-80 transition" title="Voltar para minha localização">
             <i data-lucide="biceps-flexed" class="text-indigo-600 dark:text-indigo-400"></i>
             <h1 class="text-xl font-bold tracking-tight hidden md:block">Calismap</h1>
@@ -122,7 +162,7 @@
             </div>
             <!-- Search Scopes -->
             <div id="search-scopes" class="absolute top-full left-0 mt-2 w-full hidden gap-4 px-4 py-3 bg-white dark:bg-darkcard border border-gray-200 dark:border-gray-700 rounded-xl shadow-2xl flex-wrap justify-center animate-fade-in">
-                <span data-i18n="searchOptions" class="text-[10px] font-bold text-gray-500 uppercase shrink-0 w-full text-center">Opções de Busca</span>
+                <span data-i18n="searchOptions" class="text-[0.625rem] font-bold text-gray-500 uppercase shrink-0 w-full text-center">Opções de Busca</span>
                 <label class="flex items-center gap-2 cursor-pointer font-bold text-indigo-600 dark:text-indigo-400 text-sm hover:opacity-80 transition">
                     <input type="checkbox" id="search-local" checked onchange="performSearch()" class="w-4 h-4 accent-indigo-600 rounded"> <span data-i18n="mySaved">Bancos Locais/Nuvem</span>
                 </label>
@@ -188,7 +228,7 @@
         <div class="w-full md:w-2/3 h-1/2 md:h-full relative">
             <div id="map" class="w-full h-full z-0"></div>
             
-            <button onclick="toggleMapFit()" class="absolute left-[10px] top-[85px] z-[400] w-[34px] h-[34px] bg-white dark:bg-darkcard text-gray-700 dark:text-gray-300 border-2 border-[rgba(0,0,0,0.2)] dark:border-gray-600 rounded shadow-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer" title="Alternar visão de todos os locais">
+            <button onclick="toggleMapFit()" class="absolute left-[0.625rem] top-[5.3125rem] z-[400] w-[2.125rem] h-[2.125rem] bg-white dark:bg-darkcard text-gray-700 dark:text-gray-300 border-2 border-[rgba(0,0,0,0.2)] dark:border-gray-600 rounded shadow-sm flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer" title="Alternar visão de todos os locais">
                 <i data-lucide="expand" id="map-fit-icon" class="w-4 h-4"></i>
             </button>
 
@@ -238,8 +278,8 @@
                     <div class="flex items-center justify-between mt-2">
                         <span data-i18n="filterEq" class="text-xs font-bold uppercase text-gray-500">Equipamentos</span>
                         <div class="flex gap-2">
-                            <button onclick="selectAllEquips()" data-i18n="btnAll" class="text-[10px] bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded hover:bg-gray-300 transition text-gray-700 dark:text-gray-300">Todos</button>
-                            <button onclick="clearFilters()" data-i18n="btnClear" class="text-[10px] bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 px-2 py-1 rounded hover:bg-red-200 transition">Limpar</button>
+                            <button onclick="selectAllEquips()" data-i18n="btnAll" class="text-[0.625rem] bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded hover:bg-gray-300 transition text-gray-700 dark:text-gray-300">Todos</button>
+                            <button onclick="clearFilters()" data-i18n="btnClear" class="text-[0.625rem] bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 px-2 py-1 rounded hover:bg-red-200 transition">Limpar</button>
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-1.5 text-sm" id="filter-equipments">
@@ -276,7 +316,7 @@
             </div>
 
             <!-- Stats Header -->
-            <div id="catalog-stats" class="px-4 pt-3 pb-1 text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider shrink-0 bg-gray-50 dark:bg-[#181818] flex justify-between items-center">
+            <div id="catalog-stats" class="px-4 pt-3 pb-1 text-[0.625rem] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider shrink-0 bg-gray-50 dark:bg-[#181818] flex justify-between items-center">
                 <!-- Rendered by JS -->
             </div>
 
@@ -286,7 +326,7 @@
             </div>
 
             <!-- Credits Footer -->
-            <div class="p-3 text-center text-[10px] md:text-xs text-gray-500 border-t border-gray-200 dark:border-gray-800 shrink-0 bg-white dark:bg-darkcard flex flex-wrap justify-center items-center gap-2 md:gap-3 shadow-inner">
+            <div class="p-3 text-center text-[0.625rem] md:text-xs text-gray-500 border-t border-gray-200 dark:border-gray-800 shrink-0 bg-white dark:bg-darkcard flex flex-wrap justify-center items-center gap-2 md:gap-3 shadow-inner">
                 <button onclick="openModal('donateModal')" class="text-emerald-600 dark:text-emerald-500 font-bold hover:underline flex items-center gap-1 transition" title="Apoie o Projeto">
                     <i data-lucide="hand-coins" class="w-3 h-3"></i> <span data-i18n="donateBtn">Doe</span>
                 </button>
@@ -328,15 +368,15 @@
                                 <input type="radio" name="save_dest" value="cloud" checked class="w-4 h-4 accent-blue-600">
                                 <div class="flex flex-col">
                                     <span class="text-sm font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1"><i data-lucide="cloud-upload" class="w-4 h-4 text-blue-500"></i> <span data-i18n="saveDestCloud">Nuvem (Comunidade)</span></span>
-                                    <span class="text-[10px] text-gray-500 dark:text-gray-400" data-i18n="saveDestCloudDesc">Partilhe com todos os utilizadores do app. Fica salvo online.</span>
-                                    <span id="cloud-login-warning" class="text-[10px] text-red-500 font-bold hidden mt-1" data-i18n="reqLoginPublish">Você precisa entrar com sua conta Google para publicar na comunidade.</span>
+                                    <span class="text-[0.625rem] text-gray-500 dark:text-gray-400" data-i18n="saveDestCloudDesc">Partilhe com todos os utilizadores do app. Fica salvo online.</span>
+                                    <span id="cloud-login-warning" class="text-[0.625rem] text-red-500 font-bold hidden mt-1" data-i18n="reqLoginPublish">Você precisa entrar com sua conta Google para publicar na comunidade.</span>
                                 </div>
                             </label>
                             <label id="label-dest-local" class="flex items-center gap-2 cursor-pointer p-2 rounded border border-transparent hover:bg-gray-200 dark:hover:bg-gray-800 transition">
                                 <input type="radio" name="save_dest" value="local" class="w-4 h-4 accent-gray-600">
                                 <div class="flex flex-col">
                                     <span class="text-sm font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1"><i data-lucide="smartphone" class="w-4 h-4 text-gray-500"></i> <span data-i18n="saveDestLocal">Apenas neste celular (Privado)</span></span>
-                                    <span class="text-[10px] text-gray-500 dark:text-gray-400" data-i18n="saveDestLocalDesc">Apenas você verá este local. Fica salvo no seu aparelho.</span>
+                                    <span class="text-[0.625rem] text-gray-500 dark:text-gray-400" data-i18n="saveDestLocalDesc">Apenas você verá este local. Fica salvo no seu aparelho.</span>
                                 </div>
                             </label>
                         </div>
@@ -375,7 +415,7 @@
                                         </select>
                                         <input type="number" id="loc-price" value="" min="0" step="0.01" placeholder="0.00" oninput="updatePricePreview()" class="w-full bg-white dark:bg-gray-900 border border-l-0 border-gray-300 dark:border-gray-600 rounded-r-lg p-2 pl-3 focus:ring-2 focus:ring-indigo-500 outline-none">
                                     </div>
-                                    <span id="price-preview" class="text-[10px] font-bold text-indigo-500 hidden animate-fade-in mt-1 text-right"></span>
+                                    <span id="price-preview" class="text-[0.625rem] font-bold text-indigo-500 hidden animate-fade-in mt-1 text-right"></span>
                                 </div>
                             </div>
 
@@ -462,7 +502,7 @@
                                 <i data-lucide="plus" class="w-5 h-5"></i>
                             </button>
                         </div>
-                        <p class="text-[10px] text-gray-500 mb-2 leading-tight"><span data-i18n="supportedLinks">Suportados:</span> YouTube, Facebook, Instagram, X (Twitter), Google Photos.</p>
+                        <p class="text-[0.625rem] text-gray-500 mb-2 leading-tight"><span data-i18n="supportedLinks">Suportados:</span> YouTube, Facebook, Instagram, X (Twitter), Google Photos.</p>
                         
                         <div id="links-preview-container" class="flex flex-col gap-1.5 empty:hidden">
                             <!-- Preenchido pelo JS -->
@@ -543,25 +583,25 @@
                         <i data-lucide="footprints" class="w-5 h-5 mb-1 text-green-500"></i>
                         <span id="det-walk-time" class="font-bold text-sm">--</span>
                         <span id="det-walk-cal" class="text-xs text-gray-500">-- kcal</span>
-                        <span id="det-walk-arr" class="text-[10px] text-gray-400 mt-1">Chegada: --</span>
+                        <span id="det-walk-arr" class="text-[0.625rem] text-gray-400 mt-1">Chegada: --</span>
                     </div>
                     <div class="bg-gray-100 dark:bg-gray-800 p-2 rounded-lg text-center flex flex-col items-center justify-center">
                         <i data-lucide="person-standing" class="w-5 h-5 mb-1 text-orange-500"></i>
                         <span id="det-run-time" class="font-bold text-sm">--</span>
                         <span id="det-run-cal" class="text-xs text-gray-500">-- kcal</span>
-                        <span id="det-run-arr" class="text-[10px] text-gray-400 mt-1">Chegada: --</span>
+                        <span id="det-run-arr" class="text-[0.625rem] text-gray-400 mt-1">Chegada: --</span>
                     </div>
                     <div class="bg-gray-100 dark:bg-gray-800 p-2 rounded-lg text-center flex flex-col items-center justify-center">
                         <i data-lucide="bike" class="w-5 h-5 mb-1 text-blue-500"></i>
                         <span id="det-bike-time" class="font-bold text-sm">--</span>
                         <span id="det-bike-cal" class="text-xs text-gray-500">-- kcal</span>
-                        <span id="det-bike-arr" class="text-[10px] text-gray-400 mt-1">Chegada: --</span>
+                        <span id="det-bike-arr" class="text-[0.625rem] text-gray-400 mt-1">Chegada: --</span>
                     </div>
                     <div class="bg-gray-100 dark:bg-gray-800 p-2 rounded-lg text-center flex flex-col items-center justify-center">
                         <i data-lucide="car" class="w-5 h-5 mb-1 text-red-500"></i>
                         <span id="det-car-time" class="font-bold text-sm">--</span>
                         <span class="text-xs text-gray-500">-</span>
-                        <span id="det-car-arr" class="text-[10px] text-gray-400 mt-1">Chegada: --</span>
+                        <span id="det-car-arr" class="text-[0.625rem] text-gray-400 mt-1">Chegada: --</span>
                     </div>
                 </div>
 
@@ -569,7 +609,7 @@
                     <i data-lucide="cloud-upload" class="w-4 h-4"></i> <span data-i18n="btnPublishCloud">Publicar na Comunidade</span>
                 </button>
 
-                <div id="det-author-info" class="text-[10px] text-gray-500 dark:text-gray-400 mt-3 mb-3 text-center hidden"></div>
+                <div id="det-author-info" class="text-[0.625rem] text-gray-500 dark:text-gray-400 mt-3 mb-3 text-center hidden"></div>
 
                 <div id="det-owner-actions" class="grid grid-cols-2 gap-2 mb-2 hidden">
                     <button id="det-btn-edit" onclick="editLocationBtn()" class="w-full bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/40 font-bold py-2.5 rounded-lg transition flex items-center justify-center gap-2 text-sm">
@@ -631,7 +671,7 @@
                 
                 <!-- Painel Exclusivo de Administrador -->
                 <div id="admin-db-section" class="hidden flex-col gap-3 mb-2 pb-3 border-b border-gray-200 dark:border-gray-700">
-                    <span class="text-[10px] font-bold uppercase text-red-500 flex items-center gap-1"><i data-lucide="shield-alert" class="w-3 h-3"></i> <span data-i18n="adminPanel">Administrador (Nuvem)</span></span>
+                    <span class="text-[0.625rem] font-bold uppercase text-red-500 flex items-center gap-1"><i data-lucide="shield-alert" class="w-3 h-3"></i> <span data-i18n="adminPanel">Administrador (Nuvem)</span></span>
                     
                     <button onclick="viewReports()" class="w-full bg-red-600 text-white hover:bg-red-700 font-bold py-3 rounded-lg transition flex items-center justify-center gap-2 shadow-sm">
                         <i data-lucide="flag" class="w-5 h-5"></i> <span data-i18n="adminReports">Ver Denúncias</span>
@@ -704,7 +744,7 @@
             <div id="db-import-progress" class="hidden flex-col items-center justify-center p-5 border-t border-gray-200 dark:border-gray-700 shrink-0">
                 <i data-lucide="loader-2" class="w-8 h-8 text-indigo-500 animate-spin mb-2"></i>
                 <p id="import-progress-text" class="text-sm font-bold text-gray-700 dark:text-gray-300 text-center" data-i18n="processing">A processar...</p>
-                <p class="text-[10px] text-gray-500 mt-1 text-center" data-i18n="processingHelp">Isto pode demorar um pouco, pois estamos a procurar as coordenadas de cada local na internet.</p>
+                <p class="text-[0.625rem] text-gray-500 mt-1 text-center" data-i18n="processingHelp">Isto pode demorar um pouco, pois estamos a procurar as coordenadas de cada local na internet.</p>
             </div>
         </div>
     </div>
@@ -773,14 +813,14 @@
                 <p data-i18n="donateText" class="leading-relaxed text-justify">O Calismap nasceu de um sonho: conectar atletas, facilitar o acesso ao esporte ao ar livre e fortalecer a comunidade da calistenia em todo o mundo. O aplicativo é 100% gratuito e sem anúncios, mas manter os servidores e as atualizações exige tempo e recursos. Se este mapa já te ajudou a encontrar um bom treino, considere pagar um "suplemento" ou um café para o desenvolvedor! Qualquer valor ajuda a manter o entusiasmo e o projeto vivo.</p>
                 <div class="bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-900/30 rounded-lg p-4 text-center mt-2 shadow-sm">
                     <h4 class="font-bold text-gray-900 dark:text-white mb-1 flex justify-center items-center gap-2">
-                        PayPal <span class="text-[10px] bg-blue-200 dark:bg-blue-800 text-blue-800 dark:text-blue-200 px-1.5 py-0.5 rounded uppercase ml-1" data-i18n="paypalBadge">Único / Mensal</span>
+                        PayPal <span class="text-[0.625rem] bg-blue-200 dark:bg-blue-800 text-blue-800 dark:text-blue-200 px-1.5 py-0.5 rounded uppercase ml-1" data-i18n="paypalBadge">Único / Mensal</span>
                     </h4>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mb-3" data-i18n="paypalDesc">Escolha fazer uma contribuição única ou configurar um apoio mensal. Aceita cartões de crédito e saldo!</p>
                     <a href="https://www.paypal.com/donate/?cmd=_s-xclick&hosted_button_id=77TCV3JDWEKUG&source=url&ssrt=1774158416745" target="_blank" class="inline-block w-full bg-[#00457C] hover:bg-[#003058] text-white font-bold py-2.5 rounded-lg transition shadow-sm" data-i18n="paypalBtn">Doar via PayPal</a>
                 </div>
                 <div class="bg-sky-50 dark:bg-sky-900/10 border border-sky-200 dark:border-sky-900/30 rounded-lg p-4 text-center shadow-sm">
                     <h4 class="font-bold text-gray-900 dark:text-white mb-1 flex justify-center items-center gap-2">
-                        Mercado Pago <span class="text-[10px] bg-sky-200 dark:bg-sky-800 text-sky-800 dark:text-sky-200 px-1.5 py-0.5 rounded uppercase ml-1" data-i18n="monthly">Mensal</span>
+                        Mercado Pago <span class="text-[0.625rem] bg-sky-200 dark:bg-sky-800 text-sky-800 dark:text-sky-200 px-1.5 py-0.5 rounded uppercase ml-1" data-i18n="monthly">Mensal</span>
                     </h4>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mb-3" data-i18n="mpDesc">Assinatura mensal recorrente. Aceita pagamento via cartão de crédito e boleto!</p>
                     <a href="https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=7eacff10183240fc8c76309f61e6bd82" target="_blank" class="inline-block w-full bg-[#009EE3] hover:bg-[#007EB5] text-white font-bold py-2.5 rounded-lg transition shadow-sm" data-i18n="mpBtn">Assinar via Mercado Pago</a>
@@ -792,8 +832,8 @@
                         <span class="truncate flex-1 font-mono text-xs select-all text-left text-gray-800 dark:text-gray-200" id="pix-key">a56a02fa-df00-42b8-a747-c5ba99f166d0</span>
                         <i data-lucide="copy" class="w-4 h-4 text-gray-400 shrink-0"></i>
                     </div>
-                    <p id="pix-copied-msg" class="text-[10px] text-teal-600 dark:text-teal-400 font-bold mt-1 opacity-0 transition-opacity" data-i18n="pixCopied">Chave copiada com sucesso!</p>
-                    <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-2 leading-tight" data-i18n="pixRecurring"><span class="font-bold">Dica:</span> Na maioria dos aplicativos de banco, você também pode programar este Pix como <strong>recorrente (mensal)</strong> para apoiar o projeto continuamente.</p>
+                    <p id="pix-copied-msg" class="text-[0.625rem] text-teal-600 dark:text-teal-400 font-bold mt-1 opacity-0 transition-opacity" data-i18n="pixCopied">Chave copiada com sucesso!</p>
+                    <p class="text-[0.625rem] text-gray-500 dark:text-gray-400 mt-2 leading-tight" data-i18n="pixRecurring"><span class="font-bold">Dica:</span> Na maioria dos aplicativos de banco, você também pode programar este Pix como <strong>recorrente (mensal)</strong> para apoiar o projeto continuamente.</p>
                 </div>
             </div>
         </div>
@@ -2160,15 +2200,15 @@
                 const marker = L.marker([loc.lat, loc.lng], { icon: customIcon }).addTo(map);
                 
                 let photoHTML = ''; if(locPhotos.length > 0) { photoHTML = `<div class="w-full h-24 overflow-hidden rounded mt-1 border border-gray-200 dark:border-gray-700"><img src="${safeSrc(locPhotos[0])}" class="w-full h-full object-cover"></div>`; }
-                const onlineTag = loc.isOnline ? `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase mt-1">${t('internetLoc')}</span>` : '';
-                const cloudTag = loc.isCloud ? `<span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase mt-1"><i data-lucide="cloud" class="w-3 h-3 inline"></i> ${t('cloudBadge')}</span>` : '';
+                const onlineTag = loc.isOnline ? `<span class="bg-emerald-100 text-emerald-700 text-[0.625rem] font-bold px-1.5 py-0.5 rounded uppercase mt-1">${t('internetLoc')}</span>` : '';
+                const cloudTag = loc.isCloud ? `<span class="bg-blue-100 text-blue-700 text-[0.625rem] font-bold px-1.5 py-0.5 rounded uppercase mt-1"><i data-lucide="cloud" class="w-3 h-3 inline"></i> ${t('cloudBadge')}</span>` : '';
 
                 marker.bindPopup(`
-                    <div class="text-center flex flex-col items-center" style="width: 160px;">
+                    <div class="text-center flex flex-col items-center" style="width: 10rem;">
                         <h4 class="font-bold text-sm leading-tight truncate w-full">${esc(loc.name)}</h4>
                         <div class="flex gap-1 justify-center w-full">${onlineTag}${cloudTag}</div>
                         ${photoHTML}
-                        ${distStr ? `<p class="text-[10px] font-bold text-indigo-500 my-1">${distStr}</p>` : '<div class="my-1"></div>'}
+                        ${distStr ? `<p class="text-[0.625rem] font-bold text-indigo-500 my-1">${distStr}</p>` : '<div class="my-1"></div>'}
                         <button onclick="openDetails(${jsArg(loc.id)})" class="text-xs bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 px-2 py-1.5 rounded w-full font-bold hover:bg-indigo-200 transition">Ver Detalhes</button>
                     </div>
                 `, { maxWidth: 220, minWidth: 160 });
@@ -2210,7 +2250,7 @@
             combined.forEach(loc => {
                 const distStr = userLocation ? formatDistance(loc.tempDist) : '-- km';
                 const locPhotos = loc.photos || (loc.photo ? [loc.photo] : []); const hasPhoto = locPhotos.length > 0;
-                const photoCountBadge = locPhotos.length > 1 ? `<div class="absolute bottom-1 right-1 bg-black/70 text-white text-[10px] px-1.5 py-0.5 rounded flex items-center gap-1 backdrop-blur-sm shadow-sm"><i data-lucide="layers" class="w-3 h-3"></i> ${locPhotos.length}</div>` : '';
+                const photoCountBadge = locPhotos.length > 1 ? `<div class="absolute bottom-1 right-1 bg-black/70 text-white text-[0.625rem] px-1.5 py-0.5 rounded flex items-center gap-1 backdrop-blur-sm shadow-sm"><i data-lucide="layers" class="w-3 h-3"></i> ${locPhotos.length}</div>` : '';
                 const eqs = normalizeEqs(loc.equipments); const avgCond = getAverageCondition(eqs); const condData = loc.isOnline ? null : CONDITIONS[avgCond];
 
                 let isFree = (parseFloat(loc.price) || 0) === 0;
@@ -2221,8 +2261,8 @@
                 const hideHtml = isHidden ? `<i data-lucide="eye-off" class="w-4 h-4 text-indigo-500 fill-indigo-500 shrink-0 cursor-pointer" onclick="toggleHide(${jsArg(loc.id)}, event)" title="${t('unhideLoc')}"></i>` : `<i data-lucide="eye-off" class="w-4 h-4 text-gray-300 hover:text-gray-500 transition shrink-0 cursor-pointer" onclick="toggleHide(${jsArg(loc.id)}, event)" title="${t('hideLoc')}"></i>`;
                 const favHtml = loc.isFavorite ? '<i data-lucide="heart" class="w-4 h-4 text-pink-500 fill-pink-500 shrink-0"></i>' : '';
                 
-                const onlineTag = loc.isOnline ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800 shrink-0"><i data-lucide="globe" class="w-3 h-3 inline"></i> Online</span>` : '';
-                const cloudTag = loc.isCloud ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800 shrink-0" title="Nuvem (Comunidade)"><i data-lucide="cloud" class="w-3 h-3 inline"></i></span>` : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300 font-bold border border-gray-300 dark:border-gray-700 shrink-0" title="Celular (Privado)"><i data-lucide="smartphone" class="w-3 h-3 inline"></i></span>`;
+                const onlineTag = loc.isOnline ? `<span class="text-[0.625rem] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800 shrink-0"><i data-lucide="globe" class="w-3 h-3 inline"></i> Online</span>` : '';
+                const cloudTag = loc.isCloud ? `<span class="text-[0.625rem] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800 shrink-0" title="Nuvem (Comunidade)"><i data-lucide="cloud" class="w-3 h-3 inline"></i></span>` : `<span class="text-[0.625rem] px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300 font-bold border border-gray-300 dark:border-gray-700 shrink-0" title="Celular (Privado)"><i data-lucide="smartphone" class="w-3 h-3 inline"></i></span>`;
 
                 const eqNames = eqs.map(eq => { let name = t(eq.id); if(eq.id === 'outros' && eq.desc) name += ` (${esc(eq.desc)})`; return name; }).slice(0, 3).join(', ') + ((eqs.length > 3) ? '...' : '');
 
@@ -2245,13 +2285,13 @@
                                     </div>
                                     <div class="flex flex-col items-end gap-1 shrink-0">
                                         <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-1.5 py-0.5 rounded">${distStr}</span>
-                                        ${loc.isOnline ? '' : `<span class="text-[10px] font-bold ${priceClass}">${priceStr}</span>`}
+                                        ${loc.isOnline ? '' : `<span class="text-[0.625rem] font-bold ${priceClass}">${priceStr}</span>`}
                                     </div>
                                 </div>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">${loc.desc ? esc(loc.desc) : t('noDesc')}</p>
                                 <div class="flex items-center gap-2 mt-1.5 overflow-hidden">
                                     ${loc.isOnline ? onlineTag : cloudTag}
-                                    ${!loc.isOnline ? `<p class="text-[10px] text-gray-400 truncate"><span class="font-semibold">Eq:</span> ${eqNames || 'N/A'}</p>` : ''}
+                                    ${!loc.isOnline ? `<p class="text-[0.625rem] text-gray-400 truncate"><span class="font-semibold">Eq:</span> ${eqNames || 'N/A'}</p>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -2267,12 +2307,12 @@
                             <div class="w-full h-24 bg-gray-200 dark:bg-gray-800 rounded-lg shrink-0 overflow-hidden relative">
                                 ${hasPhoto ? `<img src="${safeSrc(locPhotos[0])}" class="w-full h-full object-cover">${photoCountBadge}` : `<div class="w-full h-full flex items-center justify-center text-gray-400"><i data-lucide="${loc.isOnline ? 'globe' : (loc.isCloud ? 'cloud' : 'image')}" class="w-8 h-8"></i></div>`}
                                 <div class="absolute top-1 right-1 bg-white/90 dark:bg-black/80 backdrop-blur-sm rounded px-1.5 py-0.5 flex flex-col items-center">
-                                    <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 leading-tight">${distStr}</span>
+                                    <span class="text-[0.625rem] font-bold text-indigo-600 dark:text-indigo-400 leading-tight">${distStr}</span>
                                 </div>
                             </div>
                             <div class="flex-1 min-w-0 flex flex-col">
                                 <h3 class="font-bold text-sm truncate pr-1">${esc(loc.name)}</h3>
-                                ${loc.isOnline ? onlineTag : `<div class="flex items-center gap-1 mt-0.5">${cloudTag}<span class="text-[10px] font-bold ${priceClass}">${priceStr}</span></div><p class="text-[10px] text-gray-400 mt-1 truncate"><span class="font-semibold">Eq:</span> ${eqNames || 'N/A'}</p>`}
+                                ${loc.isOnline ? onlineTag : `<div class="flex items-center gap-1 mt-0.5">${cloudTag}<span class="text-[0.625rem] font-bold ${priceClass}">${priceStr}</span></div><p class="text-[0.625rem] text-gray-400 mt-1 truncate"><span class="font-semibold">Eq:</span> ${eqNames || 'N/A'}</p>`}
                             </div>
                         </div>
                     `;
@@ -2299,7 +2339,7 @@
                                     ${loc.isOnline ? onlineTag : cloudTag}
                                     ${!loc.isOnline ? eqs.map(eq => {
                                         const badge = CONDITIONS[eq.condition||0].badge;
-                                        return `<span class="text-[10px] px-2 py-0.5 rounded-full ${badge}">${t(eq.id)}</span>`;
+                                        return `<span class="text-[0.625rem] px-2 py-0.5 rounded-full ${badge}">${t(eq.id)}</span>`;
                                     }).join('') : ''}
                                 </div>
                             </div>
@@ -2595,33 +2635,33 @@
             actionOwner.classList.add('hidden'); actionWeb.classList.add('hidden'); btnDel.classList.add('hidden'); btnPublish.classList.add('hidden');
 
             if (loc.isOnline) {
-                badgeContainer.innerHTML = `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200"><i data-lucide="globe" class="w-3 h-3 inline"></i> ${t('internetLoc')}</span>`;
+                badgeContainer.innerHTML = `<span class="inline-block text-[0.625rem] font-bold px-2 py-0.5 rounded uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200"><i data-lucide="globe" class="w-3 h-3 inline"></i> ${t('internetLoc')}</span>`;
                 eqContainer.innerHTML = `<span class="text-xs text-gray-400 italic">${t('internetEqMsg')}</span>`;
                 actionWeb.classList.remove('hidden');
             } else {
                 const eqs = normalizeEqs(loc.equipments); const avgCond = getAverageCondition(eqs); const avgData = CONDITIONS[avgCond];
                 
-                if (loc.isCloud) badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200" title="Nuvem Compartilhada"><i data-lucide="cloud" class="w-3 h-3 inline"></i> Nuvem</span>`;
-                else badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-700" title="Apenas seu Celular"><i data-lucide="smartphone" class="w-3 h-3 inline"></i> Celular</span>`;
+                if (loc.isCloud) badgeContainer.innerHTML += `<span class="inline-block text-[0.625rem] font-bold px-2 py-0.5 rounded uppercase bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200" title="Nuvem Compartilhada"><i data-lucide="cloud" class="w-3 h-3 inline"></i> Nuvem</span>`;
+                else badgeContainer.innerHTML += `<span class="inline-block text-[0.625rem] font-bold px-2 py-0.5 rounded uppercase bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-700" title="Apenas seu Celular"><i data-lucide="smartphone" class="w-3 h-3 inline"></i> Celular</span>`;
 
-                badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase ${avgData.badge}">${t('state')}: ${t('cond'+avgCond)}</span>`;
+                badgeContainer.innerHTML += `<span class="inline-block text-[0.625rem] font-bold px-2 py-0.5 rounded uppercase ${avgData.badge}">${t('state')}: ${t('cond'+avgCond)}</span>`;
 
                 let isFree = true; if (loc.accessData && loc.accessData.isFree === false) isFree = false; else if (!loc.accessData && (parseFloat(loc.price) || 0) > 0) isFree = false;
-                if (isFree) { badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">${t('priceFree')}</span>`; } else { badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300">${formatPrice(loc)}</span>`; }
+                if (isFree) { badgeContainer.innerHTML += `<span class="inline-block text-[0.625rem] font-bold px-2 py-0.5 rounded uppercase bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">${t('priceFree')}</span>`; } else { badgeContainer.innerHTML += `<span class="inline-block text-[0.625rem] font-bold px-2 py-0.5 rounded uppercase bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300">${formatPrice(loc)}</span>`; }
 
                 if (loc.accessData && loc.accessData.types) {
-                    if (loc.accessData.types.includes('livre')) badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">${t('accLivre')}</span>`;
-                    if (loc.accessData.types.includes('restrito')) badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">${t('accRestrito')}</span>`;
-                    if (loc.accessData.types.includes('particular')) badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300">${t('accParticular')}</span>`;
+                    if (loc.accessData.types.includes('livre')) badgeContainer.innerHTML += `<span class="inline-block text-[0.625rem] font-bold px-2 py-0.5 rounded uppercase bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">${t('accLivre')}</span>`;
+                    if (loc.accessData.types.includes('restrito')) badgeContainer.innerHTML += `<span class="inline-block text-[0.625rem] font-bold px-2 py-0.5 rounded uppercase bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">${t('accRestrito')}</span>`;
+                    if (loc.accessData.types.includes('particular')) badgeContainer.innerHTML += `<span class="inline-block text-[0.625rem] font-bold px-2 py-0.5 rounded uppercase bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300">${t('accParticular')}</span>`;
                     let extraHTML = '';
                     if (loc.accessData.restrito) { if (loc.accessData.restrito.ageLimit) extraHTML += `<p><span class="font-bold">Idade:</span> +${esc(loc.accessData.restrito.ageLimit)} anos</p>`; if (loc.accessData.restrito.schedule) extraHTML += `<p><span class="font-bold">Horário:</span> ${esc(loc.accessData.restrito.schedule)}</p>`; }
-                    if (loc.accessData.particular) { if (loc.accessData.particular.info) extraHTML += `<p><span class="font-bold">Info:</span> ${esc(loc.accessData.particular.info)}</p>`; if (loc.accessData.particular.phone) { const fullPhone = `${loc.accessData.particular.phonePrefix} ${loc.accessData.particular.phone}`; const b64Phone = btoa(fullPhone); extraHTML += `<button onclick="copyProtectedPhone('${b64Phone}')" class="mt-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-700 dark:text-red-400 font-bold py-1.5 px-3 rounded text-[10px] flex items-center justify-center gap-1 transition w-max"><i data-lucide="copy" class="w-3 h-3"></i> ${t('copyPhoneBtn')}</button>`; } }
+                    if (loc.accessData.particular) { if (loc.accessData.particular.info) extraHTML += `<p><span class="font-bold">Info:</span> ${esc(loc.accessData.particular.info)}</p>`; if (loc.accessData.particular.phone) { const fullPhone = `${loc.accessData.particular.phonePrefix} ${loc.accessData.particular.phone}`; const b64Phone = btoa(fullPhone); extraHTML += `<button onclick="copyProtectedPhone('${b64Phone}')" class="mt-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-700 dark:text-red-400 font-bold py-1.5 px-3 rounded text-[0.625rem] flex items-center justify-center gap-1 transition w-max"><i data-lucide="copy" class="w-3 h-3"></i> ${t('copyPhoneBtn')}</button>`; } }
                     if (extraHTML !== '') { extraInfoContainer.innerHTML = extraHTML; extraInfoContainer.classList.remove('hidden'); }
                 }
 
                 eqContainer.innerHTML = '';
                 if (eqs.length > 0) {
-                    eqs.forEach(eq => { const label = t(eq.id); const cData = CONDITIONS[eq.condition || 0]; const condLabel = t('cond' + (eq.condition || 0)); const extra = eq.desc ? `<span class="text-gray-500 dark:text-gray-400 italic text-[10px] block mt-0.5">- ${esc(eq.desc)}</span>` : ''; eqContainer.innerHTML += `<div class="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2 rounded border border-gray-100 dark:border-gray-700"><div class="flex flex-col"><span class="text-sm font-semibold">${label}</span>${extra}</div><span class="text-[10px] px-1.5 py-0.5 font-bold rounded-full ${cData.badge}">${condLabel}</span></div>`; });
+                    eqs.forEach(eq => { const label = t(eq.id); const cData = CONDITIONS[eq.condition || 0]; const condLabel = t('cond' + (eq.condition || 0)); const extra = eq.desc ? `<span class="text-gray-500 dark:text-gray-400 italic text-[0.625rem] block mt-0.5">- ${esc(eq.desc)}</span>` : ''; eqContainer.innerHTML += `<div class="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2 rounded border border-gray-100 dark:border-gray-700"><div class="flex flex-col"><span class="text-sm font-semibold">${label}</span>${extra}</div><span class="text-[0.625rem] px-1.5 py-0.5 font-bold rounded-full ${cData.badge}">${condLabel}</span></div>`; });
                 } else { eqContainer.innerHTML = `<span class="text-xs text-gray-400">${t('noEq')}</span>`; }
 
                 const authorInfoEl = document.getElementById('det-author-info');
