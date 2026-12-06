@@ -38,6 +38,10 @@
         ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
         
         #map { z-index: 10; }
+        /* Dark map theme over free OSM tiles: invert + hue-rotate keeps roads/water
+           recognisable while darkening the basemap. Only the raster tiles are filtered,
+           so markers, routes and popups (other Leaflet panes) stay untouched. */
+        #map.map-dark .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
         .leaflet-popup-content-wrapper {
             background-color: var(--popup-bg, #fff);
             color: var(--popup-text, #000);
@@ -1296,10 +1300,11 @@
         let f_appId = 'calismap-default-id';
         let unsubscribeCloud = null;
 
-        const MAP_URLS = {
-            light: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-            dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        };
+        // Free, key-less OpenStreetMap raster tiles. CARTO basemaps now require an API key.
+        // OSM has no free dark basemap, so the "dark" map theme is produced with a CSS filter
+        // over these same tiles (see .map-dark .leaflet-tile in the stylesheet).
+        const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+        const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
 
         // --- INITIALIZATION ---
         document.addEventListener('DOMContentLoaded', () => {
@@ -1490,13 +1495,15 @@
             lucide.createIcons();
         }
         function updateCarouselIndicator(e) { const el = e.target; const total = el.children.length; if(total <= 1) return; document.getElementById('det-img-counter').innerText = `${Math.round(el.scrollLeft / el.clientWidth) + 1} / ${total}`; }
-        function toggleMapTheme() { mapTheme = mapTheme === 'light' ? 'dark' : 'light'; localStorage.setItem('calismap_map_theme', mapTheme); if (tileLayer) { tileLayer.setUrl(MAP_URLS[mapTheme]); } }
+        function applyMapTheme() { const el = document.getElementById('map'); if (el) el.classList.toggle('map-dark', mapTheme === 'dark'); }
+        function toggleMapTheme() { mapTheme = mapTheme === 'light' ? 'dark' : 'light'; localStorage.setItem('calismap_map_theme', mapTheme); applyMapTheme(); }
         function toggleTheme() { const html = document.documentElement; if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.setItem('theme', 'light'); document.getElementById('theme-icon-dark').classList.add('hidden'); document.getElementById('theme-icon-light').classList.remove('hidden'); } else { html.classList.add('dark'); localStorage.setItem('theme', 'dark'); document.getElementById('theme-icon-dark').classList.remove('hidden'); document.getElementById('theme-icon-light').classList.add('hidden'); } }
         function initTheme() { if (localStorage.getItem('theme') === 'light') toggleTheme(); }
 
         function initMap() {
             map = L.map('map').setView([-14.235, -51.925], 4);
-            tileLayer = L.tileLayer(MAP_URLS[mapTheme], { attribution: '&copy; OpenStreetMap' }).addTo(map);
+            tileLayer = L.tileLayer(OSM_TILE_URL, { maxZoom: 19, attribution: OSM_ATTRIBUTION }).addTo(map);
+            applyMapTheme();
             map.on('click', function(e) { if (!isSelectingLocation) return; triggerMapAddLocation(e.latlng); });
             map.on('contextmenu', function(e) { triggerMapAddLocation(e.latlng); });
             let pressTimer; map.on('mousedown touchstart', function(e) { pressTimer = setTimeout(() => { triggerMapAddLocation(e.latlng); }, 600); });
