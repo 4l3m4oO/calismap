@@ -1162,6 +1162,19 @@
         let currentLang = localStorage.getItem('calismap_lang') || 'pt';
         function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) ? i18n[currentLang][key] : key; }
 
+        // --- SECURITY HELPERS ---
+        // Everything that comes from users (names, descriptions, links, photos...) must go through these
+        // before being interpolated into an HTML string.
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+        // Safe JS string literal for use inside an inline handler attribute, e.g. onclick="fn(${jsArg(id)})"
+        function jsArg(value) { return esc(JSON.stringify(String(value ?? ''))); }
+        // Attribute-safe image source: only data:image/* or http(s) URLs are allowed.
+        function safeSrc(value) { const v = String(value ?? ''); return /^(data:image\/|https?:\/\/)/i.test(v) ? esc(v) : ''; }
+        // Attribute-safe link target: only http(s) URLs are allowed (blocks javascript: and friends).
+        function safeHref(value) { const v = String(value ?? ''); return /^https?:\/\//i.test(v) ? esc(v) : '#'; }
+
         function applyTranslations() {
             document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.getAttribute('data-i18n')); });
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
@@ -1591,14 +1604,14 @@
                     const rep = doc.data();
                     const dateStr = new Date(rep.timestamp).toLocaleString('pt-BR');
                     reportsHtml += `
-                        <div class="p-3 border border-red-200 bg-red-50 dark:bg-red-900/10 dark:border-red-800 rounded mb-2 text-sm" id="rep-${rep.reportId}">
-                            <strong>Local:</strong> ${rep.locationName} <br>
-                            <strong>Motivo:</strong> ${rep.reason} <br>
+                        <div class="p-3 border border-red-200 bg-red-50 dark:bg-red-900/10 dark:border-red-800 rounded mb-2 text-sm" id="rep-${esc(rep.reportId)}">
+                            <strong>Local:</strong> ${esc(rep.locationName)} <br>
+                            <strong>Motivo:</strong> ${esc(rep.reason)} <br>
                             <span class="text-xs text-gray-500 dark:text-gray-400">${dateStr}</span>
                             <div class="mt-2 flex gap-2 flex-wrap">
-                                <button onclick="openDetails('${rep.locationId}'); closeModal('reportsModal');" class="bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">${t('btnViewLoc')}</button>
-                                <button onclick="deleteLocationAdmin('${rep.locationId}')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded text-xs font-bold transition">${t('btnDelLoc')}</button>
-                                <button onclick="deleteReport('${rep.reportId}')" class="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">${t('btnDiscard')}</button>
+                                <button onclick="openDetails(${jsArg(rep.locationId)}); closeModal('reportsModal');" class="bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">${t('btnViewLoc')}</button>
+                                <button onclick="deleteLocationAdmin(${jsArg(rep.locationId)})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded text-xs font-bold transition">${t('btnDelLoc')}</button>
+                                <button onclick="deleteReport(${jsArg(rep.reportId)})" class="bg-gray-500 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-xs font-bold transition">${t('btnDiscard')}</button>
                             </div>
                         </div>
                     `;
@@ -1947,7 +1960,7 @@
         function addCustomEq(existingDesc = '', existingCond = 0) {
             const container = document.getElementById('custom-eq-container'); if (container.children.length >= 15) { alert(t('alertMaxCustomEq')); return; }
             const eqId = 'custom_' + Date.now() + '_' + customEqCounter++; const condOptions = Object.keys(CONDITIONS).sort((a,b)=>b-a).map(k => `<option value="${k}" ${k == existingCond ? 'selected' : ''}>${k == 0 ? t('state') + ': ' : ''}${t('cond' + k)}</option>`).join('');
-            const html = `<div id="wrapper-${eqId}" class="border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-2 bg-emerald-50 dark:bg-emerald-900/10 relative mt-1"><button type="button" onclick="document.getElementById('wrapper-${eqId}').remove()" class="absolute top-2 right-2 text-red-500 hover:text-red-700 transition" title="Remover"><i data-lucide="trash-2" class="w-4 h-4"></i></button><div class="flex flex-col gap-2 pr-6"><input type="text" id="name-${eqId}" value="${existingDesc}" placeholder="${t('customEqNamePlaceholder')}" required class="w-full text-sm bg-white dark:bg-gray-900 border border-emerald-300 dark:border-emerald-700 rounded p-1.5 focus:ring-1 focus:ring-emerald-500 outline-none"><select id="cond-${eqId}" class="w-full text-sm bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded p-1.5 focus:ring-1 focus:ring-emerald-500 outline-none text-gray-700 dark:text-gray-300">${condOptions}</select></div></div>`;
+            const html = `<div id="wrapper-${eqId}" class="border border-emerald-200 dark:border-emerald-900/50 rounded-lg p-2 bg-emerald-50 dark:bg-emerald-900/10 relative mt-1"><button type="button" onclick="document.getElementById('wrapper-${eqId}').remove()" class="absolute top-2 right-2 text-red-500 hover:text-red-700 transition" title="Remover"><i data-lucide="trash-2" class="w-4 h-4"></i></button><div class="flex flex-col gap-2 pr-6"><input type="text" id="name-${eqId}" value="${esc(existingDesc)}" placeholder="${t('customEqNamePlaceholder')}" required class="w-full text-sm bg-white dark:bg-gray-900 border border-emerald-300 dark:border-emerald-700 rounded p-1.5 focus:ring-1 focus:ring-emerald-500 outline-none"><select id="cond-${eqId}" class="w-full text-sm bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded p-1.5 focus:ring-1 focus:ring-emerald-500 outline-none text-gray-700 dark:text-gray-300">${condOptions}</select></div></div>`;
             container.insertAdjacentHTML('beforeend', html); lucide.createIcons();
         }
 
@@ -2113,17 +2126,17 @@
                 const locPhotos = loc.photos || (loc.photo ? [loc.photo] : []);
                 const marker = L.marker([loc.lat, loc.lng], { icon: customIcon }).addTo(map);
                 
-                let photoHTML = ''; if(locPhotos.length > 0) { photoHTML = `<div class="w-full h-24 overflow-hidden rounded mt-1 border border-gray-200 dark:border-gray-700"><img src="${locPhotos[0]}" class="w-full h-full object-cover"></div>`; }
+                let photoHTML = ''; if(locPhotos.length > 0) { photoHTML = `<div class="w-full h-24 overflow-hidden rounded mt-1 border border-gray-200 dark:border-gray-700"><img src="${safeSrc(locPhotos[0])}" class="w-full h-full object-cover"></div>`; }
                 const onlineTag = loc.isOnline ? `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase mt-1">${t('internetLoc')}</span>` : '';
                 const cloudTag = loc.isCloud ? `<span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase mt-1"><i data-lucide="cloud" class="w-3 h-3 inline"></i> ${t('cloudBadge')}</span>` : '';
 
                 marker.bindPopup(`
                     <div class="text-center flex flex-col items-center" style="width: 160px;">
-                        <h4 class="font-bold text-sm leading-tight truncate w-full">${loc.name}</h4>
+                        <h4 class="font-bold text-sm leading-tight truncate w-full">${esc(loc.name)}</h4>
                         <div class="flex gap-1 justify-center w-full">${onlineTag}${cloudTag}</div>
                         ${photoHTML}
                         ${distStr ? `<p class="text-[10px] font-bold text-indigo-500 my-1">${distStr}</p>` : '<div class="my-1"></div>'}
-                        <button onclick="openDetails('${loc.id}')" class="text-xs bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 px-2 py-1.5 rounded w-full font-bold hover:bg-indigo-200 transition">Ver Detalhes</button>
+                        <button onclick="openDetails(${jsArg(loc.id)})" class="text-xs bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 px-2 py-1.5 rounded w-full font-bold hover:bg-indigo-200 transition">Ver Detalhes</button>
                     </div>
                 `, { maxWidth: 220, minWidth: 160 });
                 markerMap[loc.id] = marker;
@@ -2164,13 +2177,13 @@
                 const priceStr = formatPrice(loc); const priceClass = isFree ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400';
                 
                 const isHidden = hiddenLocations.has(loc.id);
-                const hideHtml = isHidden ? `<i data-lucide="eye-off" class="w-4 h-4 text-indigo-500 fill-indigo-500 shrink-0 cursor-pointer" onclick="toggleHide('${loc.id}', event)" title="${t('unhideLoc')}"></i>` : `<i data-lucide="eye-off" class="w-4 h-4 text-gray-300 hover:text-gray-500 transition shrink-0 cursor-pointer" onclick="toggleHide('${loc.id}', event)" title="${t('hideLoc')}"></i>`;
+                const hideHtml = isHidden ? `<i data-lucide="eye-off" class="w-4 h-4 text-indigo-500 fill-indigo-500 shrink-0 cursor-pointer" onclick="toggleHide(${jsArg(loc.id)}, event)" title="${t('unhideLoc')}"></i>` : `<i data-lucide="eye-off" class="w-4 h-4 text-gray-300 hover:text-gray-500 transition shrink-0 cursor-pointer" onclick="toggleHide(${jsArg(loc.id)}, event)" title="${t('hideLoc')}"></i>`;
                 const favHtml = loc.isFavorite ? '<i data-lucide="heart" class="w-4 h-4 text-pink-500 fill-pink-500 shrink-0"></i>' : '';
                 
                 const onlineTag = loc.isOnline ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800 shrink-0"><i data-lucide="globe" class="w-3 h-3 inline"></i> Online</span>` : '';
                 const cloudTag = loc.isCloud ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800 shrink-0" title="Nuvem (Comunidade)"><i data-lucide="cloud" class="w-3 h-3 inline"></i></span>` : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300 font-bold border border-gray-300 dark:border-gray-700 shrink-0" title="Celular (Privado)"><i data-lucide="smartphone" class="w-3 h-3 inline"></i></span>`;
 
-                const eqNames = eqs.map(eq => { let name = t(eq.id); if(eq.id === 'outros' && eq.desc) name += ` (${eq.desc})`; return name; }).slice(0, 3).join(', ') + ((eqs.length > 3) ? '...' : '');
+                const eqNames = eqs.map(eq => { let name = t(eq.id); if(eq.id === 'outros' && eq.desc) name += ` (${esc(eq.desc)})`; return name; }).slice(0, 3).join(', ') + ((eqs.length > 3) ? '...' : '');
 
                 let borderClass = `border-l-4 ${condData ? condData.border : 'border-gray-300'}`;
                 if (loc.isOnline) borderClass = 'border-l-4 border-emerald-500';
@@ -2178,14 +2191,14 @@
 
                 if (viewMode === 'list') {
                     html += `
-                        <div onclick="openDetails('${loc.id}')" class="bg-white dark:bg-darkcard ${borderClass} border-y border-r border-y-gray-200 border-r-gray-200 dark:border-y-gray-800 dark:border-r-gray-800 rounded-xl p-3 shadow-sm hover:shadow-md transition cursor-pointer flex gap-3">
+                        <div onclick="openDetails(${jsArg(loc.id)})" class="bg-white dark:bg-darkcard ${borderClass} border-y border-r border-y-gray-200 border-r-gray-200 dark:border-y-gray-800 dark:border-r-gray-800 rounded-xl p-3 shadow-sm hover:shadow-md transition cursor-pointer flex gap-3">
                             <div class="w-20 h-20 bg-gray-200 dark:bg-gray-800 rounded-lg shrink-0 overflow-hidden relative">
-                                ${hasPhoto ? `<img src="${locPhotos[0]}" class="w-full h-full object-cover">${photoCountBadge}` : `<div class="w-full h-full flex items-center justify-center text-gray-400"><i data-lucide="${loc.isOnline ? 'globe' : (loc.isCloud ? 'cloud' : 'image')}" class="w-8 h-8"></i></div>`}
+                                ${hasPhoto ? `<img src="${safeSrc(locPhotos[0])}" class="w-full h-full object-cover">${photoCountBadge}` : `<div class="w-full h-full flex items-center justify-center text-gray-400"><i data-lucide="${loc.isOnline ? 'globe' : (loc.isCloud ? 'cloud' : 'image')}" class="w-8 h-8"></i></div>`}
                             </div>
                             <div class="flex-1 min-w-0 flex flex-col justify-center">
                                 <div class="flex justify-between items-start">
                                     <div class="flex items-center gap-1.5 min-w-0">
-                                        <h3 class="font-bold text-base truncate pr-2">${loc.name}</h3>
+                                        <h3 class="font-bold text-base truncate pr-2">${esc(loc.name)}</h3>
                                         ${hideHtml}
                                         ${favHtml}
                                     </div>
@@ -2194,7 +2207,7 @@
                                         ${loc.isOnline ? '' : `<span class="text-[10px] font-bold ${priceClass}">${priceStr}</span>`}
                                     </div>
                                 </div>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">${loc.desc || t('noDesc')}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">${loc.desc ? esc(loc.desc) : t('noDesc')}</p>
                                 <div class="flex items-center gap-2 mt-1.5 overflow-hidden">
                                     ${loc.isOnline ? onlineTag : cloudTag}
                                     ${!loc.isOnline ? `<p class="text-[10px] text-gray-400 truncate"><span class="font-semibold">Eq:</span> ${eqNames || 'N/A'}</p>` : ''}
@@ -2208,25 +2221,25 @@
                     else if (loc.isCloud) borderTopClass = 'border-t-4 border-blue-500';
 
                     html += `
-                        <div onclick="openDetails('${loc.id}')" class="bg-white dark:bg-darkcard ${borderTopClass} border-x border-b border-x-gray-200 border-b-gray-200 dark:border-x-gray-800 dark:border-b-gray-800 rounded-xl p-2 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col gap-2 relative">
+                        <div onclick="openDetails(${jsArg(loc.id)})" class="bg-white dark:bg-darkcard ${borderTopClass} border-x border-b border-x-gray-200 border-b-gray-200 dark:border-x-gray-800 dark:border-b-gray-800 rounded-xl p-2 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col gap-2 relative">
                             <div class="absolute top-3 left-3 z-10 flex flex-col gap-1.5">${favHtml}${hideHtml}</div>
                             <div class="w-full h-24 bg-gray-200 dark:bg-gray-800 rounded-lg shrink-0 overflow-hidden relative">
-                                ${hasPhoto ? `<img src="${locPhotos[0]}" class="w-full h-full object-cover">${photoCountBadge}` : `<div class="w-full h-full flex items-center justify-center text-gray-400"><i data-lucide="${loc.isOnline ? 'globe' : (loc.isCloud ? 'cloud' : 'image')}" class="w-8 h-8"></i></div>`}
+                                ${hasPhoto ? `<img src="${safeSrc(locPhotos[0])}" class="w-full h-full object-cover">${photoCountBadge}` : `<div class="w-full h-full flex items-center justify-center text-gray-400"><i data-lucide="${loc.isOnline ? 'globe' : (loc.isCloud ? 'cloud' : 'image')}" class="w-8 h-8"></i></div>`}
                                 <div class="absolute top-1 right-1 bg-white/90 dark:bg-black/80 backdrop-blur-sm rounded px-1.5 py-0.5 flex flex-col items-center">
                                     <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 leading-tight">${distStr}</span>
                                 </div>
                             </div>
                             <div class="flex-1 min-w-0 flex flex-col">
-                                <h3 class="font-bold text-sm truncate pr-1">${loc.name}</h3>
+                                <h3 class="font-bold text-sm truncate pr-1">${esc(loc.name)}</h3>
                                 ${loc.isOnline ? onlineTag : `<div class="flex items-center gap-1 mt-0.5">${cloudTag}<span class="text-[10px] font-bold ${priceClass}">${priceStr}</span></div><p class="text-[10px] text-gray-400 mt-1 truncate"><span class="font-semibold">Eq:</span> ${eqNames || 'N/A'}</p>`}
                             </div>
                         </div>
                     `;
                 } else {
                     html += `
-                        <div onclick="openDetails('${loc.id}')" class="bg-white dark:bg-darkcard border ${loc.isOnline ? 'border-emerald-500/50' : (loc.isCloud ? 'border-blue-500/50' : 'border-gray-200 dark:border-gray-800')} rounded-xl shadow-md hover:shadow-lg transition cursor-pointer flex flex-col overflow-hidden">
+                        <div onclick="openDetails(${jsArg(loc.id)})" class="bg-white dark:bg-darkcard border ${loc.isOnline ? 'border-emerald-500/50' : (loc.isCloud ? 'border-blue-500/50' : 'border-gray-200 dark:border-gray-800')} rounded-xl shadow-md hover:shadow-lg transition cursor-pointer flex flex-col overflow-hidden">
                             <div class="w-full h-40 bg-gray-200 dark:bg-gray-800 relative">
-                                ${hasPhoto ? `<img src="${locPhotos[0]}" class="w-full h-full object-cover">${photoCountBadge}` : `<div class="w-full h-full flex items-center justify-center text-gray-400"><i data-lucide="${loc.isOnline ? 'globe' : (loc.isCloud ? 'cloud' : 'image')}" class="w-12 h-12"></i></div>`}
+                                ${hasPhoto ? `<img src="${safeSrc(locPhotos[0])}" class="w-full h-full object-cover">${photoCountBadge}` : `<div class="w-full h-full flex items-center justify-center text-gray-400"><i data-lucide="${loc.isOnline ? 'globe' : (loc.isCloud ? 'cloud' : 'image')}" class="w-12 h-12"></i></div>`}
                                 <div class="absolute top-2 right-2 bg-white/90 dark:bg-black/80 backdrop-blur-sm rounded px-2 py-1 flex items-center gap-1 shadow">
                                     <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${distStr}</span>
                                 </div>
@@ -2234,13 +2247,13 @@
                             <div class="p-4 flex flex-col">
                                 <div class="flex justify-between items-start">
                                     <div class="flex items-center gap-2">
-                                        <h3 class="font-bold text-lg pr-2">${loc.name}</h3>
+                                        <h3 class="font-bold text-lg pr-2">${esc(loc.name)}</h3>
                                         ${hideHtml}
                                         ${favHtml}
                                     </div>
                                     ${!loc.isOnline ? `<span class="text-xs font-bold ${priceClass} mt-1">${priceStr}</span>` : ''}
                                 </div>
-                                <p class="text-sm text-gray-600 dark:text-gray-300 mt-2">${loc.desc || t('noDesc')}</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-300 mt-2">${loc.desc ? esc(loc.desc) : t('noDesc')}</p>
                                 <div class="mt-3 flex flex-wrap gap-1.5 items-center">
                                     ${loc.isOnline ? onlineTag : cloudTag}
                                     ${!loc.isOnline ? eqs.map(eq => {
@@ -2272,7 +2285,7 @@
         function removeLink(index) { currentLinks.splice(index, 1); renderLinkPreviews(); }
         function renderLinkPreviews() {
             const container = document.getElementById('links-preview-container'); container.innerHTML = '';
-            currentLinks.forEach((link, idx) => { container.innerHTML += `<div class="flex items-center justify-between bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-2 rounded-lg text-xs shadow-sm"><div class="flex items-center gap-2 overflow-hidden flex-1"><span class="font-bold text-indigo-600 dark:text-indigo-400 shrink-0 w-24">${link.platform}</span><span class="text-gray-500 dark:text-gray-400 truncate">${link.url}</span></div><button type="button" onclick="removeLink(${idx})" class="text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-900/30 p-1.5 rounded ml-2 shrink-0 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`; }); lucide.createIcons();
+            currentLinks.forEach((link, idx) => { container.innerHTML += `<div class="flex items-center justify-between bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-2 rounded-lg text-xs shadow-sm"><div class="flex items-center gap-2 overflow-hidden flex-1"><span class="font-bold text-indigo-600 dark:text-indigo-400 shrink-0 w-24">${esc(link.platform)}</span><span class="text-gray-500 dark:text-gray-400 truncate">${esc(link.url)}</span></div><button type="button" onclick="removeLink(${idx})" class="text-red-500 hover:text-red-700 bg-red-50 dark:bg-red-900/30 p-1.5 rounded ml-2 shrink-0 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`; }); lucide.createIcons();
         }
         function copyPix() { const pixKey = "a56a02fa-df00-42b8-a747-c5ba99f166d0"; const showCopiedMsg = () => { const msg = document.getElementById('pix-copied-msg'); msg.classList.remove('opacity-0'); setTimeout(() => { msg.classList.add('opacity-0'); }, 2500); }; if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(pixKey).then(showCopiedMsg); } else { let textArea = document.createElement("textarea"); textArea.value = pixKey; textArea.style.position = "fixed"; textArea.style.left = "-999999px"; document.body.appendChild(textArea); textArea.focus(); textArea.select(); try { document.execCommand('copy'); showCopiedMsg(); } catch (err) {} document.body.removeChild(textArea); } }
         function copyProtectedPhone(b64Phone) { const phone = atob(b64Phone); if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(phone).then(() => alert(t('phoneCopied'))); } else { let textArea = document.createElement("textarea"); textArea.value = phone; textArea.style.position = "fixed"; textArea.style.left = "-999999px"; document.body.appendChild(textArea); textArea.focus(); textArea.select(); try { document.execCommand('copy'); alert(t('phoneCopied')); } catch (err) {} document.body.removeChild(textArea); } }
@@ -2374,7 +2387,7 @@
         function renderPhotoPreviews() {
             const container = document.getElementById('photo-preview-container'); if (currentPhotosBase64.length === 0) { container.innerHTML = ''; container.classList.add('hidden'); return; }
             container.classList.remove('hidden'); let html = '';
-            currentPhotosBase64.forEach((src, idx) => { html += `<div class="relative w-20 h-20 shrink-0"><img src="${src}" class="w-full h-full object-cover rounded-lg border border-gray-300 dark:border-gray-600"><button type="button" onclick="removePhoto(${idx})" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 shadow-md"><i data-lucide="x" class="w-3 h-3"></i></button></div>`; }); container.innerHTML = html; lucide.createIcons();
+            currentPhotosBase64.forEach((src, idx) => { html += `<div class="relative w-20 h-20 shrink-0"><img src="${safeSrc(src)}" class="w-full h-full object-cover rounded-lg border border-gray-300 dark:border-gray-600"><button type="button" onclick="removePhoto(${idx})" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 shadow-md"><i data-lucide="x" class="w-3 h-3"></i></button></div>`; }); container.innerHTML = html; lucide.createIcons();
         }
         function removePhoto(idx) { currentPhotosBase64.splice(idx, 1); renderPhotoPreviews(); }
 
@@ -2512,7 +2525,7 @@
             document.getElementById('det-desc').innerText = loc.desc || t('noDesc');
             
             const linksContainer = document.getElementById('det-links');
-            if (loc.links && loc.links.length > 0) { const linksHtml = loc.links.map(l => `<a href="${l.url}" target="_blank" class="text-indigo-500 dark:text-indigo-400 hover:underline font-semibold">${l.platform}</a>`).join(', '); linksContainer.innerHTML = `<strong>${t('extraContent')}:</strong> ${linksHtml}`; linksContainer.classList.remove('hidden'); } else { linksContainer.innerHTML = ''; linksContainer.classList.add('hidden'); }
+            if (loc.links && loc.links.length > 0) { const linksHtml = loc.links.map(l => `<a href="${safeHref(l.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-500 dark:text-indigo-400 hover:underline font-semibold">${esc(l.platform)}</a>`).join(', '); linksContainer.innerHTML = `<strong>${t('extraContent')}:</strong> ${linksHtml}`; linksContainer.classList.remove('hidden'); } else { linksContainer.innerHTML = ''; linksContainer.classList.add('hidden'); }
             
             const photoContainer = document.getElementById('det-img-container'); const noImgEl = document.getElementById('det-no-img'); const counterEl = document.getElementById('det-img-counter'); photoContainer.innerHTML = '';
             
@@ -2524,7 +2537,7 @@
 
             const locPhotos = loc.photos || (loc.photo ? [loc.photo] : []); currentDetailPhotos = locPhotos;
             if (locPhotos.length > 0) {
-                noImgEl.classList.add('hidden'); locPhotos.forEach((src, idx) => { photoContainer.innerHTML += `<img src="${src}" onclick="openFullScreen(${idx})" class="w-full h-full object-cover shrink-0 snap-center cursor-pointer hover:opacity-90 transition" style="min-width: 100%;">`; });
+                noImgEl.classList.add('hidden'); locPhotos.forEach((src, idx) => { photoContainer.innerHTML += `<img src="${safeSrc(src)}" onclick="openFullScreen(${idx})" class="w-full h-full object-cover shrink-0 snap-center cursor-pointer hover:opacity-90 transition" style="min-width: 100%;">`; });
                 if(locPhotos.length > 1) { counterEl.classList.remove('hidden'); counterEl.innerText = `1 / ${locPhotos.length}`; } else counterEl.classList.add('hidden');
             } else { noImgEl.classList.remove('hidden'); counterEl.classList.add('hidden'); }
 
@@ -2560,14 +2573,14 @@
                     if (loc.accessData.types.includes('restrito')) badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">${t('accRestrito')}</span>`;
                     if (loc.accessData.types.includes('particular')) badgeContainer.innerHTML += `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300">${t('accParticular')}</span>`;
                     let extraHTML = '';
-                    if (loc.accessData.restrito) { if (loc.accessData.restrito.ageLimit) extraHTML += `<p><span class="font-bold">Idade:</span> +${loc.accessData.restrito.ageLimit} anos</p>`; if (loc.accessData.restrito.schedule) extraHTML += `<p><span class="font-bold">Horário:</span> ${loc.accessData.restrito.schedule}</p>`; }
-                    if (loc.accessData.particular) { if (loc.accessData.particular.info) extraHTML += `<p><span class="font-bold">Info:</span> ${loc.accessData.particular.info}</p>`; if (loc.accessData.particular.phone) { const fullPhone = `${loc.accessData.particular.phonePrefix} ${loc.accessData.particular.phone}`; const b64Phone = btoa(fullPhone); extraHTML += `<button onclick="copyProtectedPhone('${b64Phone}')" class="mt-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-700 dark:text-red-400 font-bold py-1.5 px-3 rounded text-[10px] flex items-center justify-center gap-1 transition w-max"><i data-lucide="copy" class="w-3 h-3"></i> ${t('copyPhoneBtn')}</button>`; } }
+                    if (loc.accessData.restrito) { if (loc.accessData.restrito.ageLimit) extraHTML += `<p><span class="font-bold">Idade:</span> +${esc(loc.accessData.restrito.ageLimit)} anos</p>`; if (loc.accessData.restrito.schedule) extraHTML += `<p><span class="font-bold">Horário:</span> ${esc(loc.accessData.restrito.schedule)}</p>`; }
+                    if (loc.accessData.particular) { if (loc.accessData.particular.info) extraHTML += `<p><span class="font-bold">Info:</span> ${esc(loc.accessData.particular.info)}</p>`; if (loc.accessData.particular.phone) { const fullPhone = `${loc.accessData.particular.phonePrefix} ${loc.accessData.particular.phone}`; const b64Phone = btoa(fullPhone); extraHTML += `<button onclick="copyProtectedPhone('${b64Phone}')" class="mt-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 text-red-700 dark:text-red-400 font-bold py-1.5 px-3 rounded text-[10px] flex items-center justify-center gap-1 transition w-max"><i data-lucide="copy" class="w-3 h-3"></i> ${t('copyPhoneBtn')}</button>`; } }
                     if (extraHTML !== '') { extraInfoContainer.innerHTML = extraHTML; extraInfoContainer.classList.remove('hidden'); }
                 }
 
                 eqContainer.innerHTML = '';
                 if (eqs.length > 0) {
-                    eqs.forEach(eq => { const label = t(eq.id); const cData = CONDITIONS[eq.condition || 0]; const condLabel = t('cond' + (eq.condition || 0)); const extra = eq.desc ? `<span class="text-gray-500 dark:text-gray-400 italic text-[10px] block mt-0.5">- ${eq.desc}</span>` : ''; eqContainer.innerHTML += `<div class="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2 rounded border border-gray-100 dark:border-gray-700"><div class="flex flex-col"><span class="text-sm font-semibold">${label}</span>${extra}</div><span class="text-[10px] px-1.5 py-0.5 font-bold rounded-full ${cData.badge}">${condLabel}</span></div>`; });
+                    eqs.forEach(eq => { const label = t(eq.id); const cData = CONDITIONS[eq.condition || 0]; const condLabel = t('cond' + (eq.condition || 0)); const extra = eq.desc ? `<span class="text-gray-500 dark:text-gray-400 italic text-[10px] block mt-0.5">- ${esc(eq.desc)}</span>` : ''; eqContainer.innerHTML += `<div class="flex items-center justify-between bg-gray-50 dark:bg-gray-800 p-2 rounded border border-gray-100 dark:border-gray-700"><div class="flex flex-col"><span class="text-sm font-semibold">${label}</span>${extra}</div><span class="text-[10px] px-1.5 py-0.5 font-bold rounded-full ${cData.badge}">${condLabel}</span></div>`; });
                 } else { eqContainer.innerHTML = `<span class="text-xs text-gray-400">${t('noEq')}</span>`; }
 
                 const authorInfoEl = document.getElementById('det-author-info');
@@ -2588,8 +2601,8 @@
                         }
                         
                         const nameHtml = isLocAdmin 
-                            ? `<span class="text-[#d4af37] font-bold tracking-wide" title="Administrador do Calismap">${authorName} <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline pb-0.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>` 
-                            : `<span class="font-semibold text-gray-600 dark:text-gray-300">${authorName}</span>`;
+                            ? `<span class="text-[#d4af37] font-bold tracking-wide" title="Administrador do Calismap">${esc(authorName)} <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline pb-0.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>` 
+                            : `<span class="font-semibold text-gray-600 dark:text-gray-300">${esc(authorName)}</span>`;
 
                         authorInfoEl.innerHTML = `Adicionado por ${nameHtml} <span class="opacity-70">(${userTotal} / ${totalCloud})</span> em ${dateStr}${editStr}`;
                         authorInfoEl.classList.remove('hidden');
