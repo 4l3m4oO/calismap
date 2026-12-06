@@ -33,7 +33,10 @@ Abra <http://localhost:8080>. O `localhost` é tratado como contexto seguro, ent
 
 | Arquivo | Para que serve |
 | --- | --- |
-| `index.html` | O app inteiro: HTML, estilos e JavaScript |
+| `index.html` | A estrutura (HTML) da página |
+| `css/style.css` | Estilos e as variáveis de tema |
+| `js/i18n.js` | Traduções (PT/EN); carregado antes do `app.js` |
+| `js/app.js` | Toda a lógica do app (mapa, locais, Firebase, UI) |
 | `sw.js` | Service worker (funcionamento offline) |
 | `manifest.json` | Manifesto do PWA |
 | `vercel.json` | Configuração de deploy na Vercel |
