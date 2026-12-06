@@ -2137,8 +2137,9 @@
             
             document.getElementById('catalog-stats').innerHTML = `<span>${t('statsDisplaying')}: ${combined.length} | ${t('statsFavs')}: ${combined.filter(l => l.isFavorite).length}</span> <span class="flex gap-1"><i data-lucide="cloud" class="w-3.5 h-3.5 text-blue-500" title="Nuvem"></i>${combined.filter(l=>l.isCloud).length} <i data-lucide="smartphone" class="w-3.5 h-3.5 text-gray-500 ml-1" title="Local"></i>${combined.filter(l=>!l.isCloud && !l.isOnline).length}</span>`;
 
-            if (userLocation) combined.forEach(loc => loc.tempDist = calculateDistance(userLocation.lat, userLocation.lng, loc.lat, loc.lng));
-            else combined.forEach(loc => loc.tempDist = 99999);
+            // Work on copies: tempDist is a display-only value and must never leak into the
+            // stored location objects (they are persisted to localStorage and Firestore).
+            combined = combined.map(loc => ({ ...loc, tempDist: userLocation ? calculateDistance(userLocation.lat, userLocation.lng, loc.lat, loc.lng) : 99999 }));
 
             const sortBy = document.getElementById('sort-select').value;
             if (sortBy === 'distance') combined.sort((a, b) => a.tempDist - b.tempDist);
