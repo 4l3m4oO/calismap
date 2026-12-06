@@ -79,6 +79,21 @@
         @media (prefers-reduced-motion: reduce) {
             .animate-fade-in, .modal-anim > * { animation: none; }
         }
+
+        /* --- LIGHT THEME: warm "bisque" palette ---
+           Scoped to light mode via html:not(.dark); the extra specificity beats
+           Tailwind's single-class utilities, so dark mode and the markup are untouched.
+           Anchored on CSS bisque (#ffe4c4), toned down so text keeps good contrast. */
+        html:not(.dark) body { background-color: #f3e5d2; }
+        html:not(.dark) .bg-white { background-color: #fff8ee; }
+        html:not(.dark) .bg-gray-50 { background-color: #fbf3e7; }
+        html:not(.dark) .bg-gray-100 { background-color: #f3e5d2; }
+        html:not(.dark) .bg-gray-200 { background-color: #ecd9c2; }
+        html:not(.dark) .border-gray-100 { border-color: #f0e2cf; }
+        html:not(.dark) .border-gray-200 { border-color: #e6d4bc; }
+        html:not(.dark) .hover\:bg-gray-100:hover { background-color: #efe0cb; }
+        html:not(.dark) .hover\:bg-gray-200:hover { background-color: #e8d5bd; }
+        html:not(.dark) .hover\:bg-gray-300:hover { background-color: #ddc8ac; }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-900 dark:bg-darkbg dark:text-gray-100 h-screen flex flex-col transition-colors duration-300 overflow-hidden">
