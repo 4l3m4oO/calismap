@@ -1277,7 +1277,6 @@
             document.getElementById('translate-en-cb').checked = (currentLang === 'en');
             updateViewModeIcons();
             initTheme();
-            initPWA();
             initMap();
             loadLocalDB();
             applyTranslations();
@@ -1437,12 +1436,6 @@
         let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; const installBtn = document.getElementById('install-btn'); if (installBtn) installBtn.classList.remove('hidden'); });
         function installApp() { if (!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.then((choiceResult) => { if (choiceResult.outcome === 'accepted') { document.getElementById('install-btn').classList.add('hidden'); } deferredPrompt = null; }); }
-        function initPWA() {
-            const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M6 6.5v11"/><path d="M18 6.5v11"/><path d="M2 12h20"/><path d="M8 8v8"/><path d="M16 8v8"/></svg>';
-            const iconBase64 = 'data:image/svg+xml;base64,' + btoa(iconSvg);
-            const manifest = { name: "Calismap", short_name: "Calismap", start_url: window.location.href.split('?')[0], display: "standalone", background_color: "#121212", theme_color: "#4f46e5", icons: [{ src: iconBase64, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }] };
-            const link = document.createElement('link'); link.rel = 'manifest'; link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' })); document.head.appendChild(link);
-        }
 
         // --- MAP & UI BASIC ---
         function toggleFiltersPanel() { document.getElementById('filters-panel').classList.toggle('hidden'); }
