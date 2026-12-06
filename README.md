@@ -42,7 +42,33 @@ Abra <http://localhost:8080>. O `localhost` é tratado como contexto seguro, ent
 
 ## Tecnologias
 
-[Leaflet](https://leafletjs.com/) + OpenStreetMap/CARTO (mapa), [Tailwind CSS](https://tailwindcss.com/) (estilo), [Lucide](https://lucide.dev/) (ícones), [Firebase](https://firebase.google.com/) (login e banco na nuvem), [OSRM](https://project-osrm.org/) (rotas) e [Nominatim](https://nominatim.org/) (busca de endereços).
+[Leaflet](https://leafletjs.com/) + [OpenStreetMap](https://www.openstreetmap.org/) (mapa), [Tailwind CSS](https://tailwindcss.com/) (estilo), [Lucide](https://lucide.dev/) (ícones), [Firebase](https://firebase.google.com/) (login e banco na nuvem), [OSRM](https://project-osrm.org/) (rotas) e [Nominatim](https://nominatim.org/) (busca de endereços).
+
+## Personalizando o tema (cores)
+
+Todas as cores dos temas ficam em **um só lugar**: um bloco de variáveis CSS dentro do `<style>` do `index.html` (procure por `THEME TOKENS`). Há dois grupos:
+
+- `:root` — tema **claro** (tons quentes).
+- `html.dark` — tema **escuro** (tons mais frios).
+
+Cada variável aparece nos dois grupos. Para mudar uma cor, troque o valor hexadecimal e salve.
+
+| Variável | Onde aparece |
+| --- | --- |
+| `--page` | fundo da página |
+| `--surface` | navbar, cartões e modais |
+| `--surface-2` | campos e blocos internos |
+| `--surface-3` | preenchimentos sutis |
+| `--border-1`, `--border-2` | bordas |
+| `--hover-1`, `--hover-2`, `--hover-3` | fundo ao passar o mouse |
+| `--popup-bg`, `--popup-text` | balões (popups) do mapa |
+
+Dicas:
+
+- Depois de salvar, recarregue com **Ctrl+Shift+R** (ou aba anônima) para o service worker não servir a versão antiga do cache.
+- Cada cor tem um **valor de reserva** embutido no código; se uma variável for apagada ou escrita errada, o app continua renderizando em vez de quebrar.
+- As medidas usam `rem` (relativas), então o texto acompanha o tamanho de fonte do navegador. Quem ativa "reduzir movimento" no sistema não vê as animações.
+- O **tema da interface** (sol/lua) e o **tema do mapa** (claro/escuro dos tiles) são controles independentes.
 
 ## Contribuindo
 
