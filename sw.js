@@ -1,7 +1,12 @@
 // Bump CACHE_VERSION whenever the list of cached files changes.
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE_NAME = `calismap-cache-${CACHE_VERSION}`;
-const APP_SHELL = ['/', '/manifest.json', '/css/style.css', '/js/i18n.js', '/js/app.js'];
+const APP_SHELL = [
+  '/', '/manifest.json', '/css/style.css',
+  '/js/i18n.js', '/js/helpers.js', '/js/state.js', '/js/init.js',
+  '/js/firebase.js', '/js/map.js', '/js/data.js', '/js/render.js',
+  '/js/locations.js', '/js/sw-register.js',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

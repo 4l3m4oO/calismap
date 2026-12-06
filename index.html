@@ -745,9 +745,18 @@
         <div id="fs-counter" class="absolute bottom-4 left-1/2 -translate-x-1/2 text-white font-bold tracking-widest text-sm bg-black/50 px-3 py-1 rounded-full backdrop-blur-sm"></div>
     </div>
 
-    <!-- Scripts -->
+    <!-- Scripts. Loaded as classic scripts (not modules) so every function stays
+         global and the inline on* handlers keep working. Order matters: see README. -->
     <script src="js/i18n.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/helpers.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/init.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/locations.js"></script>
+    <script src="js/sw-register.js"></script>
 
 </body>
 </html>
